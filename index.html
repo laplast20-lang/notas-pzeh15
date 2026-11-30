@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" style="background:#02090A">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -129,8 +129,8 @@ button,input{font:inherit}
   $("deck").addEventListener("pointerup",up);$("deck").addEventListener("pointercancel",up);
   document.addEventListener("keydown",function(e){if(!$("detail").hidden){if(e.key==="Escape")salir();return}var n=Math.round(p);if(e.key==="ArrowRight")snap(n+1);if(e.key==="ArrowLeft")snap(n-1);if(e.key==="Enter"&&document.activeElement!==$("q"))entrar()});
   window.addEventListener("resize",function(){medir();render()});
-  if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
-  VIS=NAMES.map(function(_,i){return i});NV=N;build();medir();render();
+  try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}}catch(_){}
+  try{VIS=NAMES.map(function(_,i){return i});NV=N;build();medir();render()}catch(err){document.body.insertAdjacentHTML("afterbegin","<p style=\"color:#fff;padding:24px;font-family:sans-serif\">No se pudo mostrar la escena en este teléfono: "+String(err&&err.message||err)+"</p>")}
   window.__p=function(v){p=v;render()};window.__get=function(){return p};window.__q=function(t){$('q').value=t;filtrar()};window.__enter=entrar;
 })();
 </script>
