@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis Notas</title>
+<meta name="theme-color" content="#02090A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Las placas están totalmente rectas (verticales), con la cara mirando a la izquierda y la espalda a la derecha. Lo que se gira 45 grados es la escena, para poder ver las caras. */
+:root{--ink:#F4FFF9;--font:"Inter",system-ui,sans-serif;color-scheme:dark;
+  --bg0:#02090A;--bg1:#041715;--bg2:#0A4A38;--glow1:#19E08F;--glow2:#2AB5A5;--g1:rgba(170,255,215,.8);--g2:rgba(60,215,150,.3);--g3:rgba(20,170,115,.48);--edge:rgba(215,255,238,.85);--thick:rgba(90,235,170,.34);--accent:#52F0A8;--pill:rgba(6,16,14,.86)}
+*{box-sizing:border-box}
+html{background:var(--bg0)}
+body{margin:0;color:var(--ink);font-family:var(--font);background:transparent;min-height:100vh;overflow-x:hidden;position:relative;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(75% 36% at 0% 100%,color-mix(in srgb,var(--glow1) 85%,transparent),transparent 72%),radial-gradient(65% 32% at 100% 96%,color-mix(in srgb,var(--glow2) 75%,transparent),transparent 72%),linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 45%,var(--bg2) 100%)}
+button,input{font:inherit}
+.wrap{max-width:480px;margin:0 auto;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.deck{position:relative;height:620px;overflow:hidden;isolation:isolate;perspective:1100px;perspective-origin:50% 45%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.stage{position:absolute;left:50%;top:56%;width:0;height:0;transform-style:preserve-3d}
+.pl{position:absolute;left:-88px;top:-120px;width:176px;height:240px;pointer-events:none;transform-style:preserve-3d;will-change:transform,opacity}
+.pl:before,.pl:after{content:"";position:absolute;inset:0;border-radius:22px;background:var(--thick);border:1px solid rgba(190,255,225,.45)}
+.pl:before{transform:translateZ(-9px)}.pl:after{transform:translateZ(-18px);opacity:.75}
+.pl .f{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));border:1.5px solid var(--edge);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 5px 0 12px rgba(255,255,255,.2),inset 0 -24px 40px rgba(0,80,50,.4),0 0 60px rgba(30,230,150,.22)}
+.pl .f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:soft-light;opacity:.55}
+.pl .ic{position:absolute;left:16px;top:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(5,30,22,.78);color:#E9FFF5;font-weight:800;font-size:18px;border:1.5px solid rgba(255,255,255,.55)}
+.pl .tx{position:absolute;left:16px;bottom:14px;font-weight:700;font-size:14px;color:rgba(4,40,28,.6)}
+.pl.ghost .ic{background:rgba(5,30,22,.55)}
+.tag{position:absolute;left:0;top:0;z-index:5000;display:flex;align-items:center;gap:12px;height:56px;padding:0 24px 0 11px;border-radius:999px;background:var(--pill);border:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.5);font-weight:600;font-size:20px;white-space:nowrap}
+.tag .tav{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#F4FFF9;color:#06130F;font-weight:800;font-size:17px;overflow:hidden;position:relative}
+.tag .tav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hint{text-align:center;color:#9FD9BF;font-size:14px;margin:6px 0 0}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:10px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .25s}.dots i.on{background:var(--accent);width:22px;border-radius:4px}
+.ang{display:flex;align-items:center;gap:12px;margin:16px auto 0;max-width:360px;color:#BFE9D6;font-size:13px;font-weight:600}
+.ang input{flex:1;accent-color:var(--accent)}
+.ang b{min-width:44px;text-align:right;color:var(--ink)}
+</style>
+<style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="deck" id="deck" aria-label="Carpetas. Arrastra con el dedo hacia los lados.">
+    <div class="stage" id="stage"></div>
+    <div class="tag" id="tag"></div>
+  </div>
+  <p class="hint">Arrastra con el dedo hacia los lados</p>
+  <div class="dots" id="dots"></div>
+  <label class="ang">Giro de la escena <input id="ang" type="range" min="20" max="70" value="45" aria-label="Giro de la escena en grados"><b id="angv">45°</b></label>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var NAMES=["Bayper","Marca y legal","Marketing","Compras","Ideas","Finanzas","Viajes","Salud","Casa"],
+   PAL=[["#2E5BFF","#0A1E6B","#9DB2FF"],["#19E08F","#0B3B2C","#C8FFE6"],["#C04BFF","#2A0F47","#F1C7FF"],["#FF8A2B","#4A1E08","#FFD9B0"],["#3DDCFF","#0B2F4A","#CFF6FF"],["#7BE78A","#12381B","#D8FFD8"],["#FF5D8F","#4A0F27","#FFD0DF"],["#FFD84D","#4A3B08","#FFF2B0"],["#9B8CFF","#1F1A4A","#DDD8FF"]];
+  var N=NAMES.length,G0=8,G1=9,ICON=[],p=4,STEP=40,anim=null,ANG=45;
+  function arte(i){var c=PAL[i%PAL.length],cv=document.createElement("canvas");cv.width=cv.height=200;var x=cv.getContext("2d"),g=x.createLinearGradient(0,0,200,200);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,200,200);
+    x.globalAlpha=.3;x.fillStyle=c[2];for(var k=0;k<5;k++){x.beginPath();x.arc(30+k*38,60+(k%3)*50,26+k*6,0,7);x.fill()}return cv.toDataURL("image/jpeg",.8)}
+  NAMES.forEach(function(_,i){ICON.push(arte(i))});
+  function build(){var h="",i;
+    for(i=-G0;i<N+G1;i++){var real=i>=0&&i<N,lt=real?NAMES[i].charAt(0):String.fromCharCode(65+((i%9)+9)%9);
+      h+='<div class="pl'+(real?'':' ghost')+'" data-i="'+i+'"><span class="f">'+(real?'<img src="'+ICON[i]+'" alt="">':'')+'<span class="ic">'+lt+'</span><span class="tx">'+(real?NAMES[i]:'')+'</span></span></div>'}
+    $("stage").innerHTML=h;$("dots").innerHTML=NAMES.map(function(){return "<i></i>"}).join("")}
+  function bump(d,w){var a=Math.abs(d);return a>=w?0:.5*(1+Math.cos(Math.PI*a/w))}
+  function render(){
+    // la escena entera gira; las placas quedan rectas (solo giran 90 grados sobre si mismas: cara a la izquierda, espalda a la derecha)
+    $("stage").style.transform="rotateY("+ANG+"deg)";
+    var pl=$("stage").children;
+    for(var k=0;k<pl.length;k++){var el=pl[k],i=+el.dataset.i,d=i-p,l=bump(d,2.2);
+      var x=d*STEP-l*46,y=-l*64,z=0;
+      el.style.transform="translate3d("+x+"px,"+y+"px,"+z+"px) rotateY(-90deg)";
+      var op=1;if(d<-7)op=Math.max(0,1+(d+7)*.3);if(d>9)op=Math.max(0,1-(d-9)*.25);el.style.opacity=op;
+      el.style.zIndex=Math.round(l*400)+200-Math.round(Math.abs(d));
+      el.querySelector(".f").style.filter="brightness("+(0.7+0.3*l)+")"}
+    var n=Math.max(0,Math.min(N-1,Math.round(p))),tg=$("tag");
+    if(tg.dataset.n!==String(n)){tg.dataset.n=n;tg.innerHTML='<span class="tav"><img src="'+ICON[n]+'" alt=""><span style="position:relative">'+NAMES[n].charAt(0)+'</span></span><span>'+NAMES[n]+'</span>'}
+    var W=$("deck").clientWidth||360,tw=tg.offsetWidth||200;tg.style.transform="translate("+Math.max(0,Math.min(W-tw,W/2-tw/2-6))+"px,"+($("deck").clientHeight*.56-230)+"px)";
+    var ds=$("dots").children;for(var j=0;j<ds.length;j++)ds[j].className=j===n?"on":""}
+  function snap(to){to=Math.max(0,Math.min(N-1,Math.round(to)));var from=p,t0=null,dur=340+Math.abs(to-from)*70;cancelAnimationFrame(anim);
+    (function step(ts){if(t0===null)t0=ts;var t=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-t,3);p=from+(to-from)*e;render();if(t<1)anim=requestAnimationFrame(step)})(0)}
+  var down=null,p0=0;
+  $("deck").addEventListener("pointerdown",function(e){cancelAnimationFrame(anim);down={x:e.clientX};p0=p;try{$("deck").setPointerCapture(e.pointerId)}catch(_){}});
+  $("deck").addEventListener("pointermove",function(e){if(!down)return;p=Math.max(0,Math.min(N-1,p0-(e.clientX-down.x)/STEP*1.1));render()});
+  function up(){if(!down)return;down=null;snap(p)}
+  $("deck").addEventListener("pointerup",up);$("deck").addEventListener("pointercancel",up);
+  $("ang").addEventListener("input",function(){ANG=+$("ang").value;$("angv").textContent=ANG+"°";render()});
+  document.addEventListener("keydown",function(e){var n=Math.round(p);if(e.key==="ArrowRight")snap(n+1);if(e.key==="ArrowLeft")snap(n-1)});
+  window.addEventListener("resize",render);
+  if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+  build();render();
+  window.__p=function(v){p=v;render()};window.__get=function(){return p};window.__ang=function(a){ANG=a;render()};
+})();
+</script>
+</body>
+</html>
